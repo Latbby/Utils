@@ -12,14 +12,14 @@
 不传则默认只统计当前 git 用户（git config user.name）。
 
 .PARAMETER Date
-时间过滤（-D）：all 全部时间 / yyyy-M-d 某天 / yyyy-M 某月 / yyyy 某年（月和日可省略前导零，如 2026-8-5、2026-8）；不传默认 all。
+时间过滤（-D）：all 全部时间 / yyyy-M-d 某天 / yyyy-M 某月 / yyyy 某年（月和日可省略前导零，如 2026-8-5、2026-8）；不传默认今天。
 
 .PARAMETER By
 统计粒度：day 按天、month 按月、year 按年。默认按天（day）。
 
 .EXAMPLE
-loc                            查看自己全部时间按天
-loc -A all                     查看所有人全部时间按天
+loc                            查看自己今天按天
+loc -A all                     查看所有人今天按天
 loc -D 2026-08-05              查看自己某天
 loc -D 2026-07                 查看自己某月
 loc -D 2026 -By month          查看自己某年按月
@@ -29,7 +29,7 @@ loc -A zhong                   模糊匹配作者
 param(
     [switch]$Help,
     [string]$Author = "",
-    [string]$Date = "all",
+    [string]$Date = (Get-Date -Format "yyyy-MM-dd"),
     [ValidateSet("day", "month", "year")]
     [string]$By = "day"
 )
@@ -49,13 +49,13 @@ loc - 统计 git 仓库按时间、按作者的代码提交行数
   -A 作者    作者/用户名过滤：all 表示所有作者；其他值忽略大小写的模糊匹配；
              不传则默认只统计当前 git 用户（git config user.name）。
   -D 时间    时间过滤：all 全部时间 / yyyy-M-d 某天 / yyyy-M 某月 / yyyy 某年
-             （月和日可省略前导零，如 2026-8-5、2026-8）；不传默认 all。
+             （月和日可省略前导零，如 2026-8-5、2026-8）；不传默认今天。
   -By 粒度   统计粒度：day 按天、month 按月、year 按年。默认按天（day）。
   -h, -Help, --help  显示本帮助信息。
 
 示例：
-  loc                            查看自己全部时间按天
-  loc -A all                     查看所有人全部时间按天
+  loc                            查看自己今天按天
+  loc -A all                     查看所有人今天按天
   loc -D 2026-08-05              查看自己某天
   loc -D 2026-07                 查看自己某月
   loc -D 2026 -By month          查看自己某年按月
@@ -69,9 +69,9 @@ loc - 统计 git 仓库按时间、按作者的代码提交行数
     exit 0
 }
 
-# 时间参数默认 all（统计全部时间），大小写不敏感
+# 时间参数默认今天；显式传空串也回落到今天（大小写不敏感）
 if ($Date -eq "") {
-    $Date = "all"
+    $Date = (Get-Date -Format "yyyy-MM-dd")
 }
 
 # -A all 表示查看所有作者（不做过滤）；记录是否显式传过 -A，避免回落到默认当前用户
